@@ -1,10 +1,7 @@
 # CS2600-Project
----
 ## About The Project
----
 This is a drawing application programmed in c. It is our final project for CS2600 across the span of 4 weeks, using what we learned within the course along with things we were able to gather on our own.
 ## How to use it
----
 ### Requirements
 
 - GCC
