@@ -68,6 +68,9 @@ int main(void)
 		if (IsKeyPressed(KEY_E)) {
 			shapeType = 2;
 		}
+		if (IsKeyPressed(KEY_R)) {
+			shapeType = 3;
+		}
 
 		Color activeColor = getSelectedColor();
 
