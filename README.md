@@ -19,9 +19,5 @@ This opens the paint application in an 800×450 window.
 
 ### Controls
 
-- Left mouse button: Draw with the pen.
-- Right mouse button: Fill the connected area under the cursor with the selected color.
-- Left and right arrow keys: Cycle through the available colors.
-- Window close button or Esc: Exit the application.
-
-The selected color is shown by the circle around the cursor. The application currently starts in pen mode. Eraser, shape, line, undo, redo, and save functionality are not yet connected to the user interface.
+You can change modes by pressing the tool you want to use on the left panel and switch colors by using Right and Left arrow keys or using the right panel to select a new color.
+<img width="1336" height="750" alt="image" src="https://github.com/user-attachments/assets/a530cd2e-46d1-45d1-84bb-4a5be80f1219" />
