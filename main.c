@@ -3,6 +3,7 @@
 #include <string.h>
 #include "colors.c"
 #include "tools.c"
+#include "ui.c"
 
 // sized to fit the longest mode name ("eraser" / "shapes") so strcpy can switch modes safely
 char mode[16] = "pen";
@@ -15,7 +16,7 @@ int main(void)
 	const int SCREEN_WIDTH = 800;
 	const int SCREEN_HEIGHT = 450;
 
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Paint App");
+	InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Paint App");
 
 	HideCursor();
 
@@ -26,9 +27,10 @@ int main(void)
 	setSelectedColor(colorIndex);
 	Vector2 lastPos = GetMousePosition();
 
-    while (!WindowShouldClose())
-    {
+	while (!WindowShouldClose())
+	{
 		Vector2 pos = GetMousePosition();
+		drawPanels(false);
 
 		// cycle palette colors with left/right arrows
 		if (IsKeyPressed(KEY_RIGHT)) {
@@ -83,13 +85,13 @@ int main(void)
 
 		ClearBackground(RAYWHITE);
 
-        DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
+		DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
 
+		drawPanels(true);
 		DrawCircle(pos.x, pos.y, penSize, activeColor);
-		PollInputEvents();
 
 		EndDrawing();
-    }
+	}
 
     CloseWindow();
 
