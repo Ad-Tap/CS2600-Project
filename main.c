@@ -42,7 +42,7 @@ int main(void)
 		}
 
 		if (IsKeyPressed(KEY_S)){
-			SaveFunction();
+			SaveFunction(target);
 		}
 		
 		Color activeColor = getSelectedColor();
