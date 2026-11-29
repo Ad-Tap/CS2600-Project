@@ -18,6 +18,7 @@ int main(void)
 
 	int penSize = 2;
 	int colorIndex = 0;
+	int shapeType = 0;
 	setSelectedColor(colorIndex);
 	Vector2 lastPos = GetMousePosition();
 
@@ -34,6 +35,37 @@ int main(void)
 		if (IsKeyPressed(KEY_LEFT)) {
 			colorIndex = (colorIndex - 1 + getColorCount()) % getColorCount();
 			setSelectedColor(colorIndex);
+		}
+
+		// cycle modes with number keys
+		if (IsKeyPressed(KEY_ONE)) {
+			strcpy(mode, "pen");
+			lastPos = pos;
+		}
+		if (IsKeyPressed(KEY_TWO)) {
+			strcpy(mode, "eraser");
+		}
+		if (IsKeyPressed(KEY_THREE)) {
+			strcpy(mode, "shapes");
+		}
+		if (IsKeyPressed(KEY_FOUR)) {
+			strcpy(mode, "line");
+		}
+		if (IsKeyPressed(KEY_FIVE)) {
+			strcpy(mode, "fill");
+		}
+		// cycle shape types with letters
+		if (IsKeyPressed(KEY_Q)) {
+			shapeType = 0;
+		}
+		if (IsKeyPressed(KEY_W)) {
+			shapeType = 1;
+		}
+		if (IsKeyPressed(KEY_E)) {
+			shapeType = 2;
+		}
+		if (IsKeyPressed(KEY_R)) {
+			shapeType = 3;
 		}
 
 		if (IsKeyPressed(KEY_S)){
@@ -69,7 +101,7 @@ int main(void)
 				break;
 			case 2:
 				// shape mode
-				updateShapeTool(&target, pos, 0, activeColor);
+				updateShapeTool(&target, pos, shapeType, activeColor);
 				break;
 			case 4:
 				// fill mode

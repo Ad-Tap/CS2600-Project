@@ -35,13 +35,22 @@ void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Col
     {
       int centerX = x + width / 2;
       int centerY = y + height / 2;
-      int radius = (width > height ? width: height) / 2;
+      int radius = (width < height ? width: height) / 2;
       ImageDrawCircle(dst, centerX, centerY, radius, color);
     }
     break;
     // Lines
     case 2:
       ImageDrawLine(dst, x1, y1, x2, y2, color);
+      break;
+    // Triangles
+    case 3:
+    {
+      Vector2 v1 = { x + width / 2.0f, (float)y };
+      Vector2 v2 = { (float)x, (float)(y + height) };
+      Vector2 v3 = { (float)(x + width), (float)(y + height) };
+      ImageDrawTriangle(dst, v1, v2, v3, color);
+    }
       break;
     default:
       break;
