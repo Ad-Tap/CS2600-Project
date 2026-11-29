@@ -36,6 +36,10 @@ int main(void)
 			setSelectedColor(colorIndex);
 		}
 
+		if (IsKeyPressed(KEY_S)){
+			SaveFunction(target);
+		}
+		
 		Color activeColor = getSelectedColor();
 
 		BeginTextureMode(target);
