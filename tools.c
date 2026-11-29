@@ -53,6 +53,8 @@ void updateShapeTool(RenderTexture2D *target, Vector2 pos, int shapeType, Color 
     static Vector2 shapeStart = {0};
     static bool draggingShape = false;
 
+		pos.y = 450 - pos.y; // y coordinates are inverted for images normally so this is neccessary. this works but not a great solution.
+	
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         shapeStart = pos;
         draggingShape = true;
