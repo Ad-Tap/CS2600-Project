@@ -1,8 +1,8 @@
 #include "raylib.h"
-#include <math.h>
+#include <stdlib.h>
 
 void fill(Texture texture, int x, int y, Color fillColor);
-void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
+//void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
 
 // Helper function for main function with the logic to build the shapes dynamically
 void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Color color){
@@ -67,7 +67,14 @@ void updateShapeTool(RenderTexture2D *target, Vector2 pos, int shapeType, Color 
     }
 }
 
-// ISSUE: fill() and fillHelper() need some sort of out of bounds check. currently crashes if filling out of any non enclosed shape
+
+// new fill, iterative instead of recursive
+struct Point{
+	int x;
+	int y;
+	struct Point *next;
+};
+
 void fill(Texture texture, int x, int y, Color fillColor) {
 	Image image = LoadImageFromTexture(texture);
 	y = image.height - y; // convert to coordinate system of image
@@ -75,40 +82,91 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 	Color originalPixelColor = GetImageColor(image, x, y);
 	Color *pixel = image.data;
 	Color targetPixel = pixel[x + y * (int)image.width];
+
+	// early return if fill is used on pixel of same color
+	if (ColorIsEqual(originalPixelColor, fillColor)) {
+		UnloadImage(image);
+		return;
+	}
+
+	// allocate memory for queue
+	int maxPixels = image.width * image.height;
+	struct Point *startNode = malloc(sizeof(struct Point));
+	startNode->x = x;
+	startNode->y = y;
+	startNode->next = NULL;
+
+	struct Point *head = startNode;
+	struct Point *tail = startNode;
 	
+	while(head != NULL) {
+		struct Point *cur = head;
+		
+		// early return if targetPixel is out of range/memory
+		if ((cur->x<0) || (cur->x>=image.width) || (cur->y<0) || (cur->y>=image.height)) {
+			head = cur->next;
+			free(cur);
+			continue;
+		}
+		
+		// check color of self
+		if (ColorIsEqual(pixel[cur->x + cur->y * (int)image.width], fillColor) ) { 
+			head = cur->next;
+			free(cur);
+			continue;
+		}
+		
+		// change color of target
+		pixel[cur->x + cur->y * (int)image.width] = fillColor;
+
+
+		// add neighbors to queue
+		struct Point *newNodeUp = malloc(sizeof(struct Point));
+		newNodeUp->x = (cur->x);
+		newNodeUp->y = (cur->y)+1;
+		newNodeUp->next = NULL;
+
+		if (head == NULL) { // if queue is empty
+			head = newNodeUp;
+			tail = newNodeUp;
+		} else {
+			tail->next = newNodeUp;
+			tail = newNodeUp;
+		}
+
+		struct Point *newNodeDn = malloc(sizeof(struct Point));
+		newNodeDn->x = (cur->x);
+		newNodeDn->y = (cur->y)-1;
+		newNodeDn->next = NULL;
+
+		tail->next = newNodeDn;
+		tail = newNodeDn;
+		
+		struct Point *newNodeRt = malloc(sizeof(struct Point));
+		newNodeRt->x = (cur->x)+1;
+		newNodeRt->y = cur->y;
+		newNodeRt->next = NULL;
+
+		tail->next = newNodeRt;
+		tail = newNodeRt;
+
+		struct Point *newNodeLt = malloc(sizeof(struct Point));
+		newNodeLt->x = (cur->x)-1;
+		newNodeLt->y = cur->y;
+		newNodeLt->next = NULL;
+
+		tail->next = newNodeLt;
+		tail = newNodeLt;
+
+		// free current pointer
+		head = cur->next;
+		free(cur);
+	}
+		
+
 	// changes clicked pixel to the desired color 
-	pixel[x + y * (int)image.width] = fillColor;
-	
-	//tries to change all adjacent pixels
-	fillHelper(&image, x+1, y, fillColor, originalPixelColor);
-	fillHelper(&image, x, y+1, fillColor, originalPixelColor);
-	fillHelper(&image, x-1, y, fillColor, originalPixelColor);
-	fillHelper(&image, x, y-1, fillColor, originalPixelColor);
+	//fillHelper(&image, x, y, fillColor, originalPixelColor);
 
 	UpdateTexture(texture, image.data);
-}
-
-void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor) {
-
-	Color *pixel = image->data;
-	Color targetPixel = pixel[x + y * (int)image->width];
-	
-	if (ColorIsEqual(targetPixel, originalPixelColor)) {
-		pixel[x + y * (int)image->width] = fillColor;
-		
-		// checks all adjacent pixels
-		if (!ColorIsEqual(pixel[(x+1) + y * (int)image->width], fillColor)) {
-			fillHelper(image, x+1, y, fillColor, originalPixelColor);
-		}
-		if (!ColorIsEqual(pixel[x + (y+1) * (int)image->width], fillColor)) {
-			fillHelper(image, x, y+1, fillColor, originalPixelColor);
-		}
-		if (!ColorIsEqual(pixel[(x-1) + y * (int)image->width], fillColor)) {
-			fillHelper(image, x-1, y, fillColor, originalPixelColor);
-		}
-		if (!ColorIsEqual(pixel[x + (y-1) * (int)image->width], fillColor)) {
-			fillHelper(image, x, y-1, fillColor, originalPixelColor);
-		}
-	
-	}
+	UnloadImage(image);
 }
