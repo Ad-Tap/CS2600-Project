@@ -1,6 +1,7 @@
 // File for Color palette and selection
 #include "raylib.h"
 #include <stdio.h>
+#include "colors.h"
 // Going to work on this this week: Color picking. Either by a number entry (HSV) or visual palette. - Jake 
 #ifndef MAX_COLORS_COUNT
 #define MAX_COLORS_COUNT 21
