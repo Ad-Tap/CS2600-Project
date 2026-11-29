@@ -3,6 +3,7 @@
 #include <string.h>
 #include "colors.c"
 #include "tools.c"
+#include "savefunction.c"
 
 // sized to fit the longest mode name ("eraser" / "shapes") so strcpy can switch modes safely
 char mode[16] = "pen";
@@ -40,6 +41,10 @@ int main(void)
 			setSelectedColor(colorIndex);
 		}
 
+		if (IsKeyPressed(KEY_S)){
+			SaveFunction();
+		}
+		
 		Color activeColor = getSelectedColor();
 
 		BeginTextureMode(target);
