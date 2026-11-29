@@ -37,23 +37,6 @@ int main(void)
 			setSelectedColor(colorIndex);
 		}
 
-		// cycle modes with number keys
-		if (IsKeyPressed(KEY_ONE)) {
-			strcpy(mode, "pen");
-			lastPos = pos;
-		}
-		if (IsKeyPressed(KEY_TWO)) {
-			strcpy(mode, "eraser");
-		}
-		if (IsKeyPressed(KEY_THREE)) {
-			strcpy(mode, "shapes");
-		}
-		if (IsKeyPressed(KEY_FOUR)) {
-			strcpy(mode, "line");
-		}
-		if (IsKeyPressed(KEY_FIVE)) {
-			strcpy(mode, "fill");
-		}
 		// cycle shape types with letters
 		if (IsKeyPressed(KEY_Q)) {
 			shapeType = 0;
