@@ -81,3 +81,7 @@ static void toolsPanel(bool shouldRender) {
     }
   }
 }
+
+static int getActiveTool() {
+	return activeTool;
+}

@@ -5,12 +5,6 @@
 #include "tools.c"
 #include "ui.c"
 
-// sized to fit the longest mode name ("eraser" / "shapes") so strcpy can switch modes safely
-char mode[16] = "pen";
-
-// returns corresponding int if string is a valid mode. Returns -1 otherwise. 
-int modeToInt(char mode[]);
-
 int main(void)
 {
 	const int SCREEN_WIDTH = 800;
@@ -46,7 +40,7 @@ int main(void)
 
 		BeginTextureMode(target);
 
-		switch (modeToInt(mode)) {
+		switch (getActiveTool()) {
 			case 0: 
 				// pen mode
 				if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
@@ -57,14 +51,16 @@ int main(void)
 					DrawLineEx(lastPos, pos, penSize * 2.0f, activeColor);
 					lastPos = pos;
 				}
-				if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-					fill(target.texture, (int)pos.x, (int)pos.y, activeColor);
-				}
 				break;
 			case 1:
-				// simplified eraser. Doest't actually look great yet
-				if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
-					DrawCircle(pos.x, pos.y, penSize, RAYWHITE);
+				// eraser
+				if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+					lastPos = pos;
+				}
+				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+					// connect lastPos to pos to avoid gaps
+					DrawLineEx(lastPos, pos, penSize * 2.0f, RAYWHITE);
+					lastPos = pos;
 				}
 				break;
 			case 2:
@@ -73,6 +69,9 @@ int main(void)
 				break;
 			case 4:
 				// fill mode
+				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+					fill(target.texture, (int)pos.x, (int)pos.y, activeColor);
+				}
 				break;
 			default: 
 				printf("Invalid Mode\n");
@@ -96,17 +95,4 @@ int main(void)
     CloseWindow();
 
     return 0;
-}
-
-
-int modeToInt(char mode[]) {
-	char *modesArr[] = {"pen", "eraser", "shapes", "line", "fill"}; // referenced https://www.geeksforgeeks.org/c/array-of-strings-in-c/
-	int modeIndex = -1;
-
-	for (int i = 0; i < 5; i++) {
-		if (strcmp(modesArr[i], mode) == 0) {
-			modeIndex = i;
-		}
-	}
-	return modeIndex;
 }
