@@ -61,17 +61,15 @@ void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Col
 void updateShapeTool(RenderTexture2D *target, Vector2 pos, int shapeType, Color color) {
     static Vector2 shapeStart = {0};
     static bool draggingShape = false;
-
-		pos.y = 450 - pos.y; // y coordinates are inverted for images normally so this is neccessary. this works but not a great solution.
 	
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        shapeStart = pos;
+        shapeStart = (Vector2){pos.x, 450 - pos.y}; // temp solution. converts to img coords where y=0 is at the top.
         draggingShape = true;
     }
 
     if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && draggingShape) {
         Image canvasImg = LoadImageFromTexture(target->texture);
-        DrawShapeOnImage(&canvasImg, shapeStart, pos, shapeType, color);
+        DrawShapeOnImage(&canvasImg, shapeStart, (Vector2){pos.x, 450 - pos.y}, shapeType, color); // temp solution. converting to img coords
         UpdateTexture(target->texture, canvasImg.data);
         UnloadImage(canvasImg);
         draggingShape = false;
@@ -174,10 +172,6 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 		free(cur);
 	}
 		
-
-	// changes clicked pixel to the desired color 
-	//fillHelper(&image, x, y, fillColor, originalPixelColor);
-
 	UpdateTexture(texture, image.data);
 	UnloadImage(image);
 }
