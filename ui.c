@@ -1,6 +1,6 @@
 // File for Toolbar, buttons, and mouse interactions 
 
-#include "colors.c"
+#include "colors.h"
 
 static const Color PANEL_COLOR = {32, 37, 47, 255};
 static const Rectangle COLORS_PANEL = {580, 32, 220, 394};

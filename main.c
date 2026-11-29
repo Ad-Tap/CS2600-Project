@@ -1,7 +1,7 @@
 #include "raylib.h"
 #include <stdio.h>
 #include <string.h>
-#include "colors.c"
+#include "colors.h"
 #include "tools.c"
 #include "ui.c"
 
