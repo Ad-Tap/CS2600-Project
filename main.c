@@ -17,7 +17,7 @@ int main(void)
 	RenderTexture2D target = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
 
 	int penSize = 2;
-	int colorIndex = 0;
+	int colorIndex = 20; // sets black as default color
 	int shapeType = 0;
 	setSelectedColor(colorIndex);
 	Vector2 lastPos = GetMousePosition();
