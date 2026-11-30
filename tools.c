@@ -2,10 +2,12 @@
 #include <stdlib.h>
 #include "tools.h"
 
-static int currentShape;
+static const int MAX_THICKNESS = 90;
+
+static int currentShape = 0;
+static int currentThickness = 2;
 
 void fill(Texture texture, int x, int y, Color fillColor);
-//void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
 
 // Helper function for main function with the logic to build the shapes dynamically
 void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Color color){
@@ -175,9 +177,19 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 		head = cur->next;
 		free(cur);
 	}
-		
+	
 	UpdateTexture(texture, image.data);
 	UnloadImage(image);
+}
+
+
+Color pick(Texture texture, int x, int y) {
+	Image image = LoadImageFromTexture(texture);
+	y = image.height - y; // convert to coordinate system of image
+
+	Color pixelColor = GetImageColor(image, x, y);
+	UnloadImage(image);
+	return pixelColor;
 }
 
 void SaveFunction(RenderTexture2D target){
@@ -191,11 +203,33 @@ void LoadFunction(RenderTexture2D target) {
 	Texture2D texture = LoadTexture("saved_image.png");
 	BeginTextureMode(target);
 	ClearBackground(RAYWHITE);
-	DrawTexture(texture, 0, 0, RAYWHITE);
+	DrawTexture(texture, 0, 0, WHITE);
 	EndTextureMode();
 	UnloadTexture(texture);
 }
 
 int getShapeTool() {
 	return currentShape;
+}
+
+static int clamp(int value, int min, int max) {
+	if (value < min) {
+		return min;
+	} else if (value > max) {
+		return max;
+	} else {
+		return value;
+	}
+}
+
+int getThickness() {
+	return currentThickness;
+}
+
+void setThickness(int thickness) {
+	currentThickness = clamp(thickness, 1, MAX_THICKNESS);
+}
+
+int getMaxThickness() {
+	return MAX_THICKNESS;
 }

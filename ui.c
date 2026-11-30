@@ -1,6 +1,7 @@
 // File for Toolbar, buttons, and mouse interactions
 
 #include <stdio.h>
+#include <math.h>
 #include "colors.h"
 #include "tools.h"
 
@@ -9,13 +10,15 @@ static const Rectangle COLORS_PANEL = {580, 32, 220, 394};
 static const Rectangle TOOLS_PANEL = {0, 32, 64, 394};
 static const Rectangle TOPBAR_PANEL = {0, 0, 800, 32};
 static const Rectangle STATUS_PANEL = {0, 426, 800, 24};
-static const Rectangle VIEWPORT = {64, 32, 516, 394};
+static const Rectangle PROPERTIES_PANEL = {64, 32, 736, 44};
+static const Rectangle VIEWPORT = {64, 76, 516, 350};
 
 static const int COLOR_ID = 0;
 static const int TOOL_ID = 100;
 static const int TOPBAR_ID = 200;
+static const int PROPERTIES_ID = 300;
 
-static const char *TOOL_NAMES[] = {"Pencil", "Eraser", "Shapes", "Line", "Fill"};
+static const char *TOOL_NAMES[] = {"Pencil", "Eraser", "Shapes", "Line", "Fill", "Pick"};
 static const char *TOPBAR_NAMES[] = {"Save", "Load", "Clear"};
 
 static int uiSelectedId = -1;
@@ -25,6 +28,7 @@ static void topbarPanel(bool shouldRender, RenderTexture2D target);
 static void colorsPanel(bool shouldRender);
 static void toolsPanel(bool shouldRender);
 static void statusPanel(bool shouldRender);
+static void propertiesPanel(bool shouldRender);
 
 void drawPanels(bool shouldRender, RenderTexture2D target) {
   if (shouldRender) {
@@ -32,16 +36,28 @@ void drawPanels(bool shouldRender, RenderTexture2D target) {
     DrawRectangleRec(TOOLS_PANEL, PANEL_COLOR);
     DrawRectangleRec(TOPBAR_PANEL, PANEL_COLOR);
     DrawRectangleRec(STATUS_PANEL, PANEL_COLOR);
+    DrawRectangleRec(PROPERTIES_PANEL, PANEL_COLOR);
   }
 
   topbarPanel(shouldRender, target);
   toolsPanel(shouldRender);
   colorsPanel(shouldRender);
   statusPanel(shouldRender);
+  propertiesPanel(shouldRender);
 }
 
 Rectangle getCanvasRegion() {
   return VIEWPORT;
+}
+
+static int clamp(int value, int min, int max) {
+  if (value < min) {
+    return min;
+  } else if (value > max) {
+    return max;
+  } else {
+    return value;
+  }
 }
 
 static bool uiButton(int id, Rectangle r, const char *label, bool shouldRender) {
@@ -64,6 +80,33 @@ static bool uiButton(int id, Rectangle r, const char *label, bool shouldRender) 
   if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT) && uiSelectedId == id) {
     uiSelectedId = -1;
     return isHovering;
+  }
+
+  return false;
+}
+
+static bool uiSlider(int id, Rectangle r, int *value, int min, int max, bool shouldRender) {
+  bool isHovering = CheckCollisionPointRec(GetMousePosition(), r);
+
+  if (shouldRender) {
+    Color bg = {24, 28, 36, 255};
+    DrawRectangleRec(r, bg);
+    float f = (float)(*value - min) / (max - min);
+    DrawRectangle((int)r.x, (int)(r.y + r.height / 2 - 2), (int)(r.width * f), 4, SKYBLUE);
+    DrawRectangle((int)(r.x + f * r.width - 3), (int)r.y, 6, (int)r.height, RAYWHITE);
+    return false;
+  }
+
+  if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && isHovering && uiSelectedId == -1) {
+    uiSelectedId = id;
+  }
+  if (uiSelectedId == id) {
+    *value = clamp((int)round(min + (GetMouseX() - r.x) / r.width * (max - min)), min, max);
+    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+      uiSelectedId = -1;
+    }
+
+    return true;
   }
 
   return false;
@@ -123,11 +166,7 @@ static void statusPanel(bool shouldRender) {
   }
 
   char text[16];
-  if (activeTool == 0) {
-    snprintf(text, sizeof(text), "%s", "Pencil");
-  } else if (activeTool == 1) {
-    snprintf(text, sizeof(text), "%s", "Eraser");
-  } else if (activeTool == 2) {
+  if (activeTool == 2) {
     int shapeMode = getShapeTool();
     if (shapeMode == 0) {
       snprintf(text, sizeof(text), "%s", "Rectangle");
@@ -138,15 +177,38 @@ static void statusPanel(bool shouldRender) {
     } else if (shapeMode == 3) {
       snprintf(text, sizeof(text), "%s", "Triangle");
     }
-  } else if (activeTool == 3) {
-    snprintf(text, sizeof(text), "%s", "Line");
-  } else if (activeTool == 4) {
-    snprintf(text, sizeof(text), "%s", "Fill");
+  } else {
+    snprintf(text, sizeof(text), "%s", TOOL_NAMES[activeTool]);
   }
 
   BeginScissorMode(0, STATUS_PANEL.y, 800, STATUS_PANEL.height);
   DrawText(text, 8, STATUS_PANEL.y + 5, 12, GRAY);
   EndScissorMode();
+}
+
+static void propertiesPanel(bool shouldRender) {
+  int x = PROPERTIES_PANEL.x + 8, y = PROPERTIES_PANEL.y + 6;
+  int thickness = getThickness();
+
+  if (shouldRender) {
+    DrawText("Width", x, y + 5, 14, GRAY);
+  }
+  x += 52;
+
+  Rectangle box = {x, y, 80, 24};
+  bool hasChanged = uiSlider(PROPERTIES_ID, box, &thickness, 1, getMaxThickness(), shouldRender);
+  x += 83;
+
+  char text[16];
+  snprintf(text, sizeof(text), "%d", thickness);
+
+  BeginScissorMode(x, y, 42, 26);
+  DrawText(text, x + 5, y + 5, 14, GRAY);
+  EndScissorMode();
+
+  if (hasChanged) {
+    setThickness(thickness);
+  }
 }
 
 static int getActiveTool() {
