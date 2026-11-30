@@ -1,28 +1,37 @@
-// File for Toolbar, buttons, and mouse interactions 
+// File for Toolbar, buttons, and mouse interactions
 
 #include "colors.h"
+#include "tools.h"
 
 static const Color PANEL_COLOR = {32, 37, 47, 255};
 static const Rectangle COLORS_PANEL = {580, 32, 220, 394};
 static const Rectangle TOOLS_PANEL = {0, 32, 64, 394};
+static const Rectangle TOPBAR_PANEL = {0, 0, 800, 32};
+static const Rectangle STATUS_PANEL = {0, 426, 800, 24};
 
 static const int COLOR_ID = 0;
 static const int TOOL_ID = 100;
+static const int TOPBAR_ID = 200;
 
 static const char *TOOL_NAMES[] = {"Pencil", "Eraser", "Shapes", "Line", "Fill"};
+static const char *TOPBAR_NAMES[] = {"Save", "Load", "Clear"};
 
 static int uiSelectedId = -1;
-static int activeTool;
+static int activeTool = 0;
 
+static void topbarPanel(bool shouldRender, RenderTexture2D target);
 static void colorsPanel(bool shouldRender);
 static void toolsPanel(bool shouldRender);
 
-void drawPanels(bool shouldRender) {
+void drawPanels(bool shouldRender, RenderTexture2D target) {
   if (shouldRender) {
     DrawRectangleRec(COLORS_PANEL, PANEL_COLOR);
     DrawRectangleRec(TOOLS_PANEL, PANEL_COLOR);
+    DrawRectangleRec(TOPBAR_PANEL, PANEL_COLOR);
+    DrawRectangleRec(STATUS_PANEL, PANEL_COLOR);
   }
 
+  topbarPanel(shouldRender, target);
   toolsPanel(shouldRender);
   colorsPanel(shouldRender);
 }
@@ -78,6 +87,24 @@ static void toolsPanel(bool shouldRender) {
     }
     if (shouldRender && activeTool == i) {
       DrawRectangleLinesEx(box, 2, SKYBLUE);
+    }
+  }
+}
+
+static void topbarPanel(bool shouldRender, RenderTexture2D target) {
+  int count = sizeof(TOPBAR_NAMES) / sizeof(TOPBAR_NAMES[0]);
+  for (int i = 0; i < count; i++) {
+    Rectangle box = {4 + 64 * i, 3, 60, 26};
+    if (uiButton(TOPBAR_ID + i, box, TOPBAR_NAMES[i], shouldRender)) {
+      if (i == 0) {
+        SaveFunction(target);
+      } else if (i == 1) {
+        LoadFunction(target);
+      } else if (i == 2) {
+        BeginTextureMode(target);
+        ClearBackground(RAYWHITE);
+        EndTextureMode();
+      }
     }
   }
 }

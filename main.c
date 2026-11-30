@@ -25,7 +25,7 @@ int main(void)
 	while (!WindowShouldClose())
 	{
 		Vector2 pos = GetMousePosition();
-		drawPanels(false);
+		drawPanels(false, target);
 
 		// cycle palette colors with left/right arrows
 		if (IsKeyPressed(KEY_RIGHT)) {
@@ -105,7 +105,7 @@ int main(void)
 
 		DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
 
-		drawPanels(true);
+		drawPanels(true, target);
 		DrawCircle(pos.x, pos.y, penSize, activeColor);
 
 		EndDrawing();
