@@ -71,6 +71,7 @@ int main(void)
 				}
 				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 					// connect lastPos to pos to avoid gaps
+					DrawCircleV(pos, penSize, activeColor); //allows user to draw dots
 					DrawLineEx(lastPos, pos, penSize * 2.0f, activeColor);
 					lastPos = pos;
 				}
@@ -82,6 +83,7 @@ int main(void)
 				}
 				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 					// connect lastPos to pos to avoid gaps
+					DrawCircleV(pos, penSize, RAYWHITE);
 					DrawLineEx(lastPos, pos, penSize * 2.0f, RAYWHITE);
 					lastPos = pos;
 				}
@@ -90,6 +92,8 @@ int main(void)
 				// shape mode
 				updateShapeTool(&target, pos, shapeType, activeColor);
 				break;
+
+
 			case 4:
 				// fill mode
 				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
