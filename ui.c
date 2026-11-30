@@ -15,7 +15,7 @@ static const int COLOR_ID = 0;
 static const int TOOL_ID = 100;
 static const int TOPBAR_ID = 200;
 
-static const char *TOOL_NAMES[] = {"Pencil", "Eraser", "Shapes", "Line", "Fill"};
+static const char *TOOL_NAMES[] = {"Pencil", "Eraser", "Shapes", "Line", "Fill", "Pick"};
 static const char *TOPBAR_NAMES[] = {"Save", "Load", "Clear"};
 
 static int uiSelectedId = -1;
@@ -123,11 +123,7 @@ static void statusPanel(bool shouldRender) {
   }
 
   char text[16];
-  if (activeTool == 0) {
-    snprintf(text, sizeof(text), "%s", "Pencil");
-  } else if (activeTool == 1) {
-    snprintf(text, sizeof(text), "%s", "Eraser");
-  } else if (activeTool == 2) {
+  if (activeTool == 2) {
     int shapeMode = getShapeTool();
     if (shapeMode == 0) {
       snprintf(text, sizeof(text), "%s", "Rectangle");
@@ -138,10 +134,8 @@ static void statusPanel(bool shouldRender) {
     } else if (shapeMode == 3) {
       snprintf(text, sizeof(text), "%s", "Triangle");
     }
-  } else if (activeTool == 3) {
-    snprintf(text, sizeof(text), "%s", "Line");
-  } else if (activeTool == 4) {
-    snprintf(text, sizeof(text), "%s", "Fill");
+  } else {
+    snprintf(text, sizeof(text), "%s", TOOL_NAMES[activeTool]);
   }
 
   BeginScissorMode(0, STATUS_PANEL.y, 800, STATUS_PANEL.height);

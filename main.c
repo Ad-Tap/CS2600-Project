@@ -15,6 +15,9 @@ int main(void)
 	HideCursor();
 
 	RenderTexture2D target = LoadRenderTexture(SCREEN_WIDTH, SCREEN_HEIGHT);
+	BeginTextureMode(target);
+	ClearBackground(RAYWHITE);
+	EndTextureMode();
 
 	int penSize = 2;
 	int colorIndex = 20; // sets black as default color
@@ -98,6 +101,18 @@ int main(void)
 					// fill mode
 					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 						fill(target.texture, (int)pos.x, (int)pos.y, activeColor);
+					}
+					break;
+				case 5:
+					// color picker
+					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+						Color color = pick(target.texture, (int)pos.x, (int)pos.y);
+						for (int i = 0; i < getColorCount(); i++) {
+							if (ColorIsEqual(color, getColorPalette(i))) {
+								setSelectedColor(i);
+								break;
+							}
+						}
 					}
 					break;
 				default: 

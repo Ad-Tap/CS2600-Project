@@ -175,9 +175,19 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 		head = cur->next;
 		free(cur);
 	}
-		
+	
 	UpdateTexture(texture, image.data);
 	UnloadImage(image);
+}
+
+
+Color pick(Texture texture, int x, int y) {
+	Image image = LoadImageFromTexture(texture);
+	y = image.height - y; // convert to coordinate system of image
+
+	Color pixelColor = GetImageColor(image, x, y);
+	UnloadImage(image);
+	return pixelColor;
 }
 
 void SaveFunction(RenderTexture2D target){
@@ -191,7 +201,7 @@ void LoadFunction(RenderTexture2D target) {
 	Texture2D texture = LoadTexture("saved_image.png");
 	BeginTextureMode(target);
 	ClearBackground(RAYWHITE);
-	DrawTexture(texture, 0, 0, RAYWHITE);
+	DrawTexture(texture, 0, 0, WHITE);
 	EndTextureMode();
 	UnloadTexture(texture);
 }
