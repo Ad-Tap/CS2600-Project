@@ -44,7 +44,7 @@ void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Col
     break;
     // Lines
     case 2:
-      ImageDrawLine(dst, x1, y1, x2, y2, color);
+      ImageDrawLineEx(dst, (Vector2){x1, y1}, (Vector2){x2, y2}, 4, color); // doesn't use the pen thickness var specified in main.c. just uses int value to make it look similar. should be updated
       break;
     // Triangles
     case 3:
