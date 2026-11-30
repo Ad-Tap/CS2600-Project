@@ -1,5 +1,6 @@
 // File for Toolbar, buttons, and mouse interactions
 
+#include <stdio.h>
 #include "colors.h"
 #include "tools.h"
 
@@ -23,6 +24,7 @@ static int activeTool = 0;
 static void topbarPanel(bool shouldRender, RenderTexture2D target);
 static void colorsPanel(bool shouldRender);
 static void toolsPanel(bool shouldRender);
+static void statusPanel(bool shouldRender);
 
 void drawPanels(bool shouldRender, RenderTexture2D target) {
   if (shouldRender) {
@@ -35,6 +37,7 @@ void drawPanels(bool shouldRender, RenderTexture2D target) {
   topbarPanel(shouldRender, target);
   toolsPanel(shouldRender);
   colorsPanel(shouldRender);
+  statusPanel(shouldRender);
 }
 
 Rectangle getCanvasRegion() {
@@ -112,6 +115,38 @@ static void topbarPanel(bool shouldRender, RenderTexture2D target) {
       }
     }
   }
+}
+
+static void statusPanel(bool shouldRender) {
+  if (!shouldRender) {
+    return;
+  }
+
+  char text[16];
+  if (activeTool == 0) {
+    snprintf(text, sizeof(text), "%s", "Pencil");
+  } else if (activeTool == 1) {
+    snprintf(text, sizeof(text), "%s", "Eraser");
+  } else if (activeTool == 2) {
+    int shapeMode = getShapeTool();
+    if (shapeMode == 0) {
+      snprintf(text, sizeof(text), "%s", "Rectangle");
+    } else if (shapeMode == 1) {
+      snprintf(text, sizeof(text), "%s", "Circle");
+    } else if (shapeMode == 2) {
+      snprintf(text, sizeof(text), "%s", "Line");
+    } else if (shapeMode == 3) {
+      snprintf(text, sizeof(text), "%s", "Triangle");
+    }
+  } else if (activeTool == 3) {
+    snprintf(text, sizeof(text), "%s", "Line");
+  } else if (activeTool == 4) {
+    snprintf(text, sizeof(text), "%s", "Fill");
+  }
+
+  BeginScissorMode(0, STATUS_PANEL.y, 800, STATUS_PANEL.height);
+  DrawText(text, 8, STATUS_PANEL.y + 5, 12, GRAY);
+  EndScissorMode();
 }
 
 static int getActiveTool() {

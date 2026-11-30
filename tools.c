@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "tools.h"
 
+static int currentShape;
+
 void fill(Texture texture, int x, int y, Color fillColor);
 //void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
 
@@ -60,6 +62,7 @@ void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Col
 
 // This function lets us update the shape tool and handles the actual mouse output
 void updateShapeTool(RenderTexture2D *target, Vector2 pos, int shapeType, Color color) {
+	currentShape = shapeType;
     static Vector2 shapeStart = {0};
     static bool draggingShape = false;
 	
@@ -191,4 +194,8 @@ void LoadFunction(RenderTexture2D target) {
 	DrawTexture(texture, 0, 0, RAYWHITE);
 	EndTextureMode();
 	UnloadTexture(texture);
+}
+
+int getShapeTool() {
+	return currentShape;
 }
