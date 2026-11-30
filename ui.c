@@ -8,6 +8,7 @@ static const Rectangle COLORS_PANEL = {580, 32, 220, 394};
 static const Rectangle TOOLS_PANEL = {0, 32, 64, 394};
 static const Rectangle TOPBAR_PANEL = {0, 0, 800, 32};
 static const Rectangle STATUS_PANEL = {0, 426, 800, 24};
+static const Rectangle VIEWPORT = {64, 32, 516, 394};
 
 static const int COLOR_ID = 0;
 static const int TOOL_ID = 100;
@@ -34,6 +35,10 @@ void drawPanels(bool shouldRender, RenderTexture2D target) {
   topbarPanel(shouldRender, target);
   toolsPanel(shouldRender);
   colorsPanel(shouldRender);
+}
+
+Rectangle getCanvasRegion() {
+  return VIEWPORT;
 }
 
 static bool uiButton(int id, Rectangle r, const char *label, bool shouldRender) {

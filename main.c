@@ -60,47 +60,49 @@ int main(void)
 		
 		Color activeColor = getSelectedColor();
 
-		BeginTextureMode(target);
+		if (CheckCollisionPointRec(pos, getCanvasRegion())) {
+			BeginTextureMode(target);
 
-		switch (getActiveTool()) {
-			case 0: 
-				// pen mode
-				if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-					lastPos = pos;
-				}
-				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-					// connect lastPos to pos to avoid gaps
-					DrawLineEx(lastPos, pos, penSize * 2.0f, activeColor);
-					lastPos = pos;
-				}
-				break;
-			case 1:
-				// eraser
-				if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-					lastPos = pos;
-				}
-				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-					// connect lastPos to pos to avoid gaps
-					DrawLineEx(lastPos, pos, penSize * 2.0f, RAYWHITE);
-					lastPos = pos;
-				}
-				break;
-			case 2:
-				// shape mode
-				updateShapeTool(&target, pos, shapeType, activeColor);
-				break;
-			case 4:
-				// fill mode
-				if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-					fill(target.texture, (int)pos.x, (int)pos.y, activeColor);
-				}
-				break;
-			default: 
-				printf("Invalid Mode\n");
-				break;
+			switch (getActiveTool()) {
+				case 0: 
+					// pen mode
+					if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+						lastPos = pos;
+					}
+					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+						// connect lastPos to pos to avoid gaps
+						DrawLineEx(lastPos, pos, penSize * 2.0f, activeColor);
+						lastPos = pos;
+					}
+					break;
+				case 1:
+					// eraser
+					if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+						lastPos = pos;
+					}
+					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+						// connect lastPos to pos to avoid gaps
+						DrawLineEx(lastPos, pos, penSize * 2.0f, RAYWHITE);
+						lastPos = pos;
+					}
+					break;
+				case 2:
+					// shape mode
+					updateShapeTool(&target, pos, shapeType, activeColor);
+					break;
+				case 4:
+					// fill mode
+					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+						fill(target.texture, (int)pos.x, (int)pos.y, activeColor);
+					}
+					break;
+				default: 
+					printf("Invalid Mode\n");
+					break;
+			}
+
+			EndTextureMode();
 		}
-
-		EndTextureMode();
 
 		BeginDrawing();
 
