@@ -54,6 +54,9 @@ int main(void)
 		if (IsKeyPressed(KEY_S)){
 			SaveFunction(target);
 		}
+		if (IsKeyPressed(KEY_L)){
+			LoadFunction(target);
+		}
 		
 		Color activeColor = getSelectedColor();
 
