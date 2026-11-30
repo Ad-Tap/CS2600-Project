@@ -1,5 +1,8 @@
 #include "raylib.h"
 #include <stdlib.h>
+#include "tools.h"
+
+static int currentShape;
 
 void fill(Texture texture, int x, int y, Color fillColor);
 //void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
@@ -59,6 +62,7 @@ void DrawShapeOnImage(Image *dst, Vector2 start, Vector2 end, int shapeType, Col
 
 // This function lets us update the shape tool and handles the actual mouse output
 void updateShapeTool(RenderTexture2D *target, Vector2 pos, int shapeType, Color color) {
+	currentShape = shapeType;
     static Vector2 shapeStart = {0};
     static bool draggingShape = false;
 	
@@ -176,20 +180,22 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 	UnloadImage(image);
 }
 
-//this is basically the basic logic for saving, expansions or add ons can be added later
-//implement the gui in the main and connect the button to here i think
 void SaveFunction(RenderTexture2D target){
+	Image image = LoadImageFromTexture(target.texture);
+	ImageFlipVertical(&image);
+	ExportImage(image, "saved_image.png");
+	UnloadImage(image);
+}
 
-        //if (CheckCollisionPointRec(mousePos, btnSaveRec)) btnSaveMouseHover = true;
-        //else btnSaveMouseHover = false;
-		//do this for gui, this shouldn't belong here i believe
-	
-	if (/*(btnSaveMouseHover && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) ||*/ IsKeyPressed(KEY_S))
-        {
-            Image image = LoadImageFromTexture(target.texture); //consider passing an argument for this 
-            ImageFlipVertical(&image);
-            ExportImage(image, "saved_image.png");
-            UnloadImage(image);
-            //showSaveMessage = true; if we wanna use this for verification
-        }
+void LoadFunction(RenderTexture2D target) {
+	Texture2D texture = LoadTexture("saved_image.png");
+	BeginTextureMode(target);
+	ClearBackground(RAYWHITE);
+	DrawTexture(texture, 0, 0, RAYWHITE);
+	EndTextureMode();
+	UnloadTexture(texture);
+}
+
+int getShapeTool() {
+	return currentShape;
 }
