@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "colors.h"
-#include "tools.c"
+#include "tools.h"
 #include "ui.c"
 
 int main(void)

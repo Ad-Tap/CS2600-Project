@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include <stdlib.h>
+#include "tools.h"
 
 void fill(Texture texture, int x, int y, Color fillColor);
 //void fillHelper(Image* image, int x, int y, Color fillColor, Color originalPixelColor);
