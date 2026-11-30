@@ -90,6 +90,10 @@ int main(void)
 					// shape mode
 					updateShapeTool(&target, pos, shapeType, activeColor);
 					break;
+				case 3:
+					// line mode
+					updateShapeTool(&target, pos, 2, activeColor);
+					break;
 				case 4:
 					// fill mode
 					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
