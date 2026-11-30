@@ -123,7 +123,7 @@ void fill(Texture texture, int x, int y, Color fillColor) {
 		}
 		
 		// check color of self
-		if (ColorIsEqual(pixel[cur->x + cur->y * (int)image.width], fillColor) ) { 
+		if (ColorIsEqual(pixel[cur->x + cur->y * (int)image.width], fillColor) || !ColorIsEqual(pixel[cur->x + cur->y * (int)image.width],  originalPixelColor)) { 
 			head = cur->next;
 			free(cur);
 			continue;
