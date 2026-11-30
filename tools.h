@@ -7,5 +7,8 @@ Color pick(Texture texture, int x, int y);
 void SaveFunction(RenderTexture2D target);
 void LoadFunction(RenderTexture2D target);
 int getShapeTool();
+int getThickness();
+void setThickness(int thickness);
+int getMaxThickness();
 
 #endif

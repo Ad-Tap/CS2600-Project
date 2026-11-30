@@ -19,7 +19,7 @@ int main(void)
 	ClearBackground(RAYWHITE);
 	EndTextureMode();
 
-	int penSize = 2;
+	int penSize = getThickness();
 	int colorIndex = 20; // sets black as default color
 	int shapeType = 0;
 	setSelectedColor(colorIndex);
@@ -60,21 +60,31 @@ int main(void)
 		if (IsKeyPressed(KEY_L)){
 			LoadFunction(target);
 		}
+
+		if (IsKeyPressed(KEY_COMMA)) {
+			setThickness(penSize - 1);
+		}
+		if (IsKeyPressed(KEY_PERIOD)) {
+			setThickness(penSize + 1);
+		}
 		
 		Color activeColor = getSelectedColor();
+		penSize = getThickness();
 
 		if (CheckCollisionPointRec(pos, getCanvasRegion())) {
 			BeginTextureMode(target);
 
 			switch (getActiveTool()) {
-				case 0: 
+				case 0:
 					// pen mode
 					if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
 						lastPos = pos;
 					}
 					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 						// connect lastPos to pos to avoid gaps
-						DrawLineEx(lastPos, pos, penSize * 2.0f, activeColor);
+						DrawCircleV(lastPos, penSize / 2.0f, activeColor);
+						DrawCircleV(pos, penSize / 2.0f, activeColor);
+						DrawLineEx(lastPos, pos, penSize, activeColor);
 						lastPos = pos;
 					}
 					break;
@@ -85,7 +95,9 @@ int main(void)
 					}
 					if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
 						// connect lastPos to pos to avoid gaps
-						DrawLineEx(lastPos, pos, penSize * 2.0f, RAYWHITE);
+						DrawCircleV(lastPos, penSize / 2.0f, RAYWHITE);
+						DrawCircleV(pos, penSize / 2.0f, RAYWHITE);
+						DrawLineEx(lastPos, pos, penSize, RAYWHITE);
 						lastPos = pos;
 					}
 					break;
@@ -115,7 +127,7 @@ int main(void)
 						}
 					}
 					break;
-				default: 
+				default:
 					printf("Invalid Mode\n");
 					break;
 			}
@@ -130,7 +142,13 @@ int main(void)
 		DrawTextureRec(target.texture, (Rectangle){ 0, 0, (float)target.texture.width, (float)-target.texture.height }, (Vector2){ 0, 0 }, WHITE);
 
 		drawPanels(true, target);
-		DrawCircle(pos.x, pos.y, penSize, activeColor);
+		if (CheckCollisionPointRec(pos, getCanvasRegion())) {
+			if (getActiveTool() == 0) {
+				DrawCircle(pos.x, pos.y, penSize / 2.0f, activeColor);
+			} else if (getActiveTool() == 1) {
+				DrawCircleLines(pos.x, pos.y, penSize / 2.0f, RAYWHITE);
+			}
+		}
 
 		EndDrawing();
 	}
