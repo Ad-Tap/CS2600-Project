@@ -17,6 +17,8 @@ static int activeTool;
 static void colorsPanel(bool shouldRender);
 static void toolsPanel(bool shouldRender);
 
+static bool clearRequest = false;
+
 void drawPanels(bool shouldRender) {
   if (shouldRender) {
     DrawRectangleRec(COLORS_PANEL, PANEL_COLOR);
@@ -80,8 +82,18 @@ static void toolsPanel(bool shouldRender) {
       DrawRectangleLinesEx(box, 2, SKYBLUE);
     }
   }
+  Rectangle box2 = {4, TOOLS_PANEL.y + 6 + count * 32, 56, 28};
+  if (uiButton(TOOL_ID + 50, box2, "Clear", shouldRender)) {
+    clearRequest = true;
+  }
 }
 
 static int getActiveTool() {
 	return activeTool;
+}
+
+static bool wasClearRequested() {
+    bool result = clearRequest; //save result
+    clearRequest = false;   // reset so it clears once and not a million times
+    return result;
 }

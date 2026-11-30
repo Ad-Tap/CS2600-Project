@@ -59,6 +59,10 @@ int main(void)
 
 		BeginTextureMode(target);
 
+		if (wasClearRequested()) { //checks clearRequest, if true then clear screen.
+    		ClearBackground(RAYWHITE);
+		}
+
 		switch (getActiveTool()) {
 			case 0: 
 				// pen mode
